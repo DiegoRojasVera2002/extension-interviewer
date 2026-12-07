@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Test Page - Interview Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0078d4;
+        }
+        button {
+            background-color: #0078d4;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #005a9e;
+        }
+        .playing {
+            background-color: #28a745 !important;
+        }
+        audio {
+            width: 100%;
+            margin: 20px 0;
+        }
+        .instructions {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Audio Test Page for Interview Assistant</h1>
+
+        <div class="instructions">
+            <h3>Instructions:</h3>
+            <ol>
+                <li>Click "Play Sample Speech" to start audio</li>
+                <li>Open the Interview Assistant sidebar</li>
+                <li>Click "Start Transcription"</li>
+                <li>The audio should be transcribed in real-time</li>
+            </ol>
+        </div>
+
+        <h2>Sample Audio:</h2>
+        <audio id="audioPlayer" controls>
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+
+        <button id="playBtn">▶️ Play Sample Audio</button>
+        <button id="stopBtn">⏹️ Stop Audio</button>
+
+        <h2>Text-to-Speech Test (English Interview Questions):</h2>
+        <button onclick="speakQuestion('Tell me about yourself and your experience as a software engineer')">
+            🗣️ Speak Question 1: "Tell me about yourself"
+        </button>
+        <button onclick="speakQuestion('What is your experience with JavaScript and modern web frameworks?')">
+            🗣️ Speak Question 2: "Experience with JavaScript"
+        </button>
+        <button onclick="speakQuestion('Can you describe a challenging project you worked on and how you solved it?')">
+            🗣️ Speak Question 3: "Challenging project"
+        </button>
+
+        <div id="status" style="margin-top: 20px; padding: 15px; background-color: #e7f3ff; border-radius: 5px; display: none;">
+            <strong>Status:</strong> <span id="statusText"></span>
+        </div>
+    </div>
+
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const status = document.getElementById('status');
+        const statusText = document.getElementById('statusText');
+
+        playBtn.addEventListener('click', () => {
+            audioPlayer.play();
+            playBtn.classList.add('playing');
+            showStatus('Audio is playing. Now click "Start Transcription" in the sidebar!');
+        });
+
+        stopBtn.addEventListener('click', () => {
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            playBtn.classList.remove('playing');
+            showStatus('Audio stopped.');
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            playBtn.classList.remove('playing');
+            showStatus('Audio finished playing.');
+        });
+
+        function speakQuestion(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9; // Slightly slower for clarity
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+
+                // Try to use a male voice (more natural for interviewer)
+                const voices = window.speechSynthesis.getVoices();
+                const maleVoice = voices.find(voice =>
+                    voice.lang.startsWith('en') &&
+                    (voice.name.includes('Male') || voice.name.includes('David') || voice.name.includes('Google US English'))
+                );
+                if (maleVoice) {
+                    utterance.voice = maleVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+                showStatus(`Speaking: "${text}". Now transcribe this in the sidebar!`);
+
+                utterance.onend = () => {
+                    showStatus('Finished speaking. Check your transcription!');
+                };
+            } else {
+                alert('Sorry, your browser does not support text-to-speech.');
+            }
+        }
+
+        function showStatus(message) {
+            status.style.display = 'block';
+            statusText.textContent = message;
+        }
+
+        // Load voices (needed for some browsers)
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                console.log('Available voices:', window.speechSynthesis.getVoices());
+            };
+        }
+    </script>
+</body>
+</html>

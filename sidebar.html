@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Interview Assistant</h2>
+
+        <div class="section">
+            <label for="api-key">Deepgram API Key:</label>
+            <input type="password" id="api-key" placeholder="Enter your Deepgram API Key">
+            <button id="save-key">Save</button>
+            <small style="color: #666; display: block; margin-top: 8px;">
+                Don't have one? <a href="https://console.deepgram.com/signup" target="_blank" style="color: #0078d4;">Get $200 free credit</a>
+            </small>
+        </div>
+
+        <div class="section">
+            <label for="personal-info">My Personal Info:</label>
+            <textarea id="personal-info" rows="8" placeholder="Paste your CV, skills, and key experiences here. This will be used to generate answers."></textarea>
+        </div>
+
+        <div class="section">
+            <h3><button id="toggle-transcription">Start Transcription</button></h3>
+            <div id="transcription-box" class="transcription-box">
+                Waiting for transcription...
+            </div>
+        </div>
+
+        <div class="section">
+            <button id="generate-answer">Generate Answer</button>
+            <button id="copy-answer" style="display:none;">Copy Answer</button>
+            <div id="answer-box" class="answer-box">
+                Generated answer will appear here...
+            </div>
+        </div>
+    </div>
+    <script src="sidebar.js"></script>
+</body>
+</html>
